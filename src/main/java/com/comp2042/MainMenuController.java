@@ -53,11 +53,11 @@ public class MainMenuController {
         return viewManager;
     }
 
-    public static int getxValue() {
+    public static int getGridWidth() {
         return X_VALUE;
     }
 
-    public static int getyValue() {
+    public static int getGridHeight() {
         return Y_VALUE;
     }
 }

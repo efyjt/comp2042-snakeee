@@ -24,12 +24,15 @@ public class Game {
         } else if (difficulty == 'H') {
             speed = 13;
             noBorder = false;
+        } else {
+            throw new IllegalArgumentException("Unknown difficulty: " + difficulty);
         }
+
         this.powerUp = powerUp;
         width = x;
         height = y;
         maxScore = x * y - 2;
-        this.powerUp = powerUp;
+
         if (height > 50) {
             multiplier = 10;
         } else {

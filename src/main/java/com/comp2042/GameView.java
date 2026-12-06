@@ -30,7 +30,7 @@ public class GameView {
     private double initY;
     private double fullScale = 1;
     private boolean fullsize = false;
-    private int[][] turnArray = new int[MainMenuController.getxValue()][MainMenuController.getyValue()];
+    private int[][] turnArray = new int[MainMenuController.getGridWidth()][MainMenuController.getGridHeight()];
 
     public GameView(Game game) {
         this.game = game;

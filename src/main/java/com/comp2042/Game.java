@@ -9,6 +9,7 @@ public class Game {
     private int width;
     private int height;
     private int score;
+    private final int baseMaxScore;
     private int maxScore;
     private double multiplier;
     private int scorePoints;
@@ -20,7 +21,8 @@ public class Game {
         this.powerUp = powerUp;
         width = x;
         height = y;
-        maxScore = x * y - 2;
+        baseMaxScore = x * y - 2;
+        maxScore = baseMaxScore;
 
         if (height > 50) {
             multiplier = 10;
@@ -37,8 +39,14 @@ public class Game {
         score++;
     }
 
-    public void decMaxScore(int num) {
-        this.maxScore -= (num - 1);
+    /**
+     * Lowers the win target while obstacles block part of the board.
+     * Pass 0 when the obstacles are removed.
+     *
+     * @param blocked number of cells currently blocked by obstacles
+     */
+    public void setBlockedCells(int blocked) {
+        maxScore = baseMaxScore - blocked;
     }
 
     public int getWidth() {
@@ -52,6 +60,7 @@ public class Game {
     public void resetScore() {
         score = 0;
         scorePoints = 0;
+        maxScore = baseMaxScore;
     }
 
     public Color getColor() {

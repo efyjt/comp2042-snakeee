@@ -12,6 +12,9 @@ import javafx.util.Duration;
 import java.util.Random;
 
 public class GameController {
+    /** How many coins must be eaten after a power-up coin before its effect ends. */
+    private static final int EFFECT_DURATION_COINS = 2;
+
     private Snake snake;
     private Coin coin;
     private GameView gameView;
@@ -20,6 +23,11 @@ public class GameController {
     private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
     private final Random random = new Random();
+
+    private final TimedEffect rainbowEffect = new TimedEffect(EFFECT_DURATION_COINS);
+    private final TimedEffect blueEffect = new TimedEffect(EFFECT_DURATION_COINS);
+    private final TimedEffect silverEffect = new TimedEffect(EFFECT_DURATION_COINS);
+    private double rainbowSpeedBonus = 0;
 
     public static KeyCode key = KeyCode.LEFT;
     public static KeyCode lastKey = KeyCode.LEFT;
@@ -144,8 +152,12 @@ public class GameController {
         snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
 
+        rainbowEffect.cancel();
+        blueEffect.cancel();
+        silverEffect.cancel();
+        rainbowSpeedBonus = 0;
+        updateSpeed();
 
-        animation.setRate(game.getSpeed());
         key = KeyCode.LEFT;
         keyPressed = false;
         game.resetScore();
@@ -158,28 +170,54 @@ public class GameController {
         gameView.drawGrid(coin, snake, obstacle, gameView.gc, false, 0);
     }
 
+    /** Called when the snake eats a coin: ends expired effects, starts this coin's effect, adds points. */
     private void powerCoin() {
-        animation.setRate(game.getSpeed());
-        snake.ignoreBorders(false);
-        if (coin.getClass().equals(RainbowCoin.class)) {
-            RainbowCoin tempCoin = (RainbowCoin) coin;
-            animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
-        } else if (coin.getClass().equals(SilverCoin.class)){
-            Random rnd = new Random();
-            obstacle.newObstacles(snake, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) +3);
-            game.decMaxScore(obstacle.getObstacles().size());
-        } else if (coin.getClass().equals(BlueCoin.class)) {
-            snake.ignoreBorders(true);
-        }
+        tickEffects();
+        startEffectOf(coin);
+        updateSpeed();
         game.addPoints(coin.getPoints());
+    }
+
+    /** Counts the eaten coin against every running effect and undoes the ones that run out. */
+    private void tickEffects() {
+        rainbowEffect.tick();
+        if (blueEffect.tick()) {
+            snake.ignoreBorders(false);
+        }
+        if (silverEffect.tick()) {
+            obstacle.reset();
+            game.setBlockedCells(0);
+        }
+    }
+
+    private void startEffectOf(Coin eaten) {
+        if (eaten instanceof RainbowCoin rainbow) {
+            rainbowSpeedBonus = rainbow.getSpeedBonus();
+            rainbowEffect.start();
+        } else if (eaten instanceof BlueCoin) {
+            snake.ignoreBorders(true);
+            blueEffect.start();
+        } else if (eaten instanceof SilverCoin) {
+            obstacle.newObstacles(snake, eaten, random.nextInt(game.getWidth() * game.getHeight() / 20) + 3);
+            game.setBlockedCells(obstacle.getObstacles().size());
+            silverEffect.start();
+        }
+    }
+
+    private void updateSpeed() {
+        double speed = game.getSpeed();
+        if (rainbowEffect.isActive()) {
+            speed += rainbowSpeedBonus;
+        }
+        animation.setRate(speed);
     }
 
     private void newCoin() {
         CoinType type = CoinType.NORMAL;
         if (game.isPowerUp()) {
             boolean silverAllowed = obstacle.getObstacles().isEmpty();
-                        type = game.getDifficulty().getSpawnTable().pick(random, silverAllowed);
+            type = game.getDifficulty().getSpawnTable().pick(random, silverAllowed);
         }
-                coin = type.create(game.getWidth(), game.getHeight(), snake, obstacle);
+        coin = type.create(game.getWidth(), game.getHeight(), snake, obstacle);
     }
 }

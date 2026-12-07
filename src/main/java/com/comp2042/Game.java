@@ -2,6 +2,8 @@ package com.comp2042;
 
 import javafx.scene.paint.Color;
 
+import java.util.Objects;
+
 public class Game {
     private Color color = Color.web("feffe4");
     private int width;
@@ -10,24 +12,11 @@ public class Game {
     private int maxScore;
     private double multiplier;
     private int scorePoints;
-    private double speed;
+    private final Difficulty difficulty;
     private boolean powerUp;
-    private boolean noBorder;
 
-    public Game(int x, int y, boolean powerUp, char difficulty) {
-        if (difficulty == 'E') {
-            speed = 8.5;
-            noBorder = true;
-        } else if (difficulty == 'N') {
-            speed = 8.5;
-            noBorder = false;
-        } else if (difficulty == 'H') {
-            speed = 13;
-            noBorder = false;
-        } else {
-            throw new IllegalArgumentException("Unknown difficulty: " + difficulty);
-        }
-
+    public Game(int x, int y, boolean powerUp, Difficulty difficulty) {
+        this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
         this.powerUp = powerUp;
         width = x;
         height = y;
@@ -86,10 +75,15 @@ public class Game {
     }
 
     public double getSpeed() {
-        return speed;
+        return difficulty.getSpeed();
     }
 
     public boolean isNoBorder() {
-        return noBorder;
+        return difficulty.wrapsAround();
+    }
+
+    /** @return the chosen difficulty */
+    public Difficulty getDifficulty() {
+        return difficulty;
     }
 }

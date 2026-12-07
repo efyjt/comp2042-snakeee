@@ -12,6 +12,7 @@ import javafx.scene.text.Font;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.scene.control.Button;
+import javafx.geometry.Rectangle2D;
 
 import java.awt.*;
 
@@ -31,7 +32,6 @@ public class GameView {
     private double initX;
     private double initY;
     private double fullScale = 1;
-    private boolean fullsize = false;
     private int[][] turnArray = new int[MainMenuController.getGridWidth()][MainMenuController.getGridHeight()];
 
     public GameView(Game game) {
@@ -73,31 +73,32 @@ public class GameView {
         restartButton.setVisible(false);
     }
 
-    public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
-        primaryStage.setFullScreen(fullScreen);
-
-        double xScaling = Screen.getPrimary().getVisualBounds().getHeight() / initY;
-        double yScaling = Screen.getPrimary().getVisualBounds().getWidth() / initX;
-
-        if (fullScreen && !fullsize) {
-            if (xScaling < yScaling) {
-                fullScale = xScaling;
-            } else {
-                fullScale = yScaling;
-            }
-            gridCanvas.setWidth(gridCanvas.getWidth() * fullScale);
-            gridCanvas.setHeight(gridCanvas.getHeight() * fullScale);
-            fullsize = true;
-        } else if (!fullScreen) {
+    public void scaleToFullscreen(boolean fullScreen, Stage stage, Obstacle obstacle, Snake snek, Coin coin) {
+        if (fullScreen) {
+            Rectangle2D screen = screenOf(stage).getBounds();
+            fullScale = Math.min(screen.getWidth() / initX, screen.getHeight() / initY);
+        } else {
             fullScale = 1;
-            gridCanvas.setWidth(initX);
-            gridCanvas.setHeight(initY);
-            fullsize = false;
         }
+        stage.setFullScreen(fullScreen);
 
-        gameOverLabel.setFont(new Font("Arial", 25 * fullScale));
-        gameWonLabel.setFont(new Font("Arial", 25 * fullScale));
+        gridCanvas.setWidth(initX * fullScale);
+        gridCanvas.setHeight(initY * fullScale);
+        updateOverlayScale();
         drawGrid(coin, snek, obstacle, gc, false, 0);
+    }
+
+    private Screen screenOf(Stage stage) {
+        var screens = Screen.getScreensForRectangle(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
+        return screens.isEmpty() ? Screen.getPrimary() : screens.get(0);
+    }
+
+    private void updateOverlayScale() {
+        gameOverLabel.setStyle("-fx-font-size: " + (30 * fullScale) + ";");
+        gameWonLabel.setStyle("-fx-font-size: " + (30 * fullScale) + ";");
+        scoreLabel.setStyle("-fx-font-size: " + (20 * fullScale) + ";");
+        restartButton.setScaleX(fullScale);
+        restartButton.setScaleY(fullScale);
     }
 
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc, boolean a, int b) {
@@ -140,7 +141,7 @@ public class GameView {
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
         Image rotatedImage = snek.getImageViewHead().snapshot(params, null);
-        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
+        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
     }
 
     private void drawBody(Snake snek, Point point, int index) {
@@ -181,7 +182,7 @@ public class GameView {
             turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] = 0;
         }
 
-        gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
+        gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
     }
 
     public void turnDir(Snake snek) {

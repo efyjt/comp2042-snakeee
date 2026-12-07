@@ -125,7 +125,7 @@ public class GameController {
         }
     }
 
-    private void reset() {
+    public void reset() {
 
         animation.jumpTo(Duration.ZERO);
         animation.stop();

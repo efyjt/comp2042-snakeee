@@ -11,6 +11,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.scene.control.Button;
 
 import java.awt.*;
 
@@ -22,6 +23,7 @@ public class GameView {
     public Label gameOverLabel;
     public Label gameWonLabel;
     public Label scoreLabel;
+    public Button restartButton;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -60,6 +62,15 @@ public class GameView {
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
+
+        restartButton = new Button("Restart");
+        restartButton.getStylesheets().add(getClass().getResource("/resources/views/styling.css").toExternalForm());
+        restartButton.getStyleClass().add("startAndQuitBtn");
+        restartButton.setMinSize(115, 40);
+        restartButton.setPrefSize(115, 40);
+        restartButton.setMaxSize(115, 40);
+        restartButton.setFocusTraversable(false);
+        restartButton.setVisible(false);
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
@@ -193,6 +204,7 @@ public class GameView {
             gameOverLabel.setVisible(false);
             gameOverVis = false;
         }
+        restartButton.setVisible(snek.getDead());
     }
 
     public void gameWon() {

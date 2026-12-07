@@ -74,13 +74,19 @@ public class GameController {
     }));
 
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey()) animation.play();
+        KeyCode code = toArrowKey(event.getCode());
 
-        if (valKey(event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
-            keyPressed = true;
-            gameView.turnDir(snake);
+        if (code.isArrowKey()) {
+            boolean running = animation.getStatus() == Animation.Status.RUNNING;
+            if (!keyPressed && valKey(code)) {
+                lastKey = key;
+                key = code;
+                keyPressed = true;
+                gameView.turnDir(snake);
+                animation.play();
+            } else if (keyPressed && !running) {
+                animation.play();
+            }
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -99,12 +105,6 @@ public class GameController {
             stage.setFullScreenExitHint("Press F11 to exit full screen");
 
             gameView.scaleToFullscreen(goFullscreen, stage, obstacle, snake, coin);
-
-            String labelSize = goFullscreen ? "50" : "15";
-            String scoreSize = goFullscreen ? "35" : "15";
-            gameView.gameOverLabel.setStyle("-fx-font-size: " + labelSize + ";");
-            gameView.gameWonLabel.setStyle("-fx-font-size: " + labelSize + ";");
-            gameView.scoreLabel.setStyle("-fx-font-size: " + scoreSize + ";");
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
@@ -112,6 +112,16 @@ public class GameController {
             mainMenuController.getViewManager().getPrimaryStage().show();
             mainMenuController.getViewManager().getGameStage().close();
         }
+    }
+
+    private static KeyCode toArrowKey(KeyCode code) {
+        return switch (code) {
+            case W -> KeyCode.UP;
+            case A -> KeyCode.LEFT;
+            case S -> KeyCode.DOWN;
+            case D -> KeyCode.RIGHT;
+            default -> code;
+        };
     }
 
     private boolean valKey(KeyCode key) {

@@ -64,3 +64,7 @@
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 20;
 }
+.toggle-button.startAndQuitBtn:selected {
+    -fx-text-fill: #000000;
+    -fx-background-image: url("res/btn_StartAndQuit_pressed.png");
+}

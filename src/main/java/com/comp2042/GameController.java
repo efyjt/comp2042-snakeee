@@ -19,6 +19,7 @@ public class GameController {
     private Stage stage;
     private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
+    private final Random random = new Random();
 
     public static KeyCode key = KeyCode.LEFT;
     public static KeyCode lastKey = KeyCode.LEFT;
@@ -174,22 +175,11 @@ public class GameController {
     }
 
     private void newCoin() {
+        CoinType type = CoinType.NORMAL;
         if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else if (ran == 2) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
-            }
-        } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
+            boolean silverAllowed = obstacle.getObstacles().isEmpty();
+                        type = game.getDifficulty().getSpawnTable().pick(random, silverAllowed);
         }
+                coin = type.create(game.getWidth(), game.getHeight(), snake, obstacle);
     }
 }

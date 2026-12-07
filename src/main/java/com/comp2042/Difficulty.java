@@ -6,9 +6,9 @@ package com.comp2042;
  * walls all the time, and the coin spawn weights (normal, gold, rainbow, blue, silver).
  */
 public enum Difficulty {
-    EASY("Easy", 5.5, false, new CoinSpawnTable(8, 1, 1, 1, 1)),
+    EASY("Easy", 5.5, false, new CoinSpawnTable(8, 3, 1, 1, 0)),
     NORMAL("Normal", 8.5, false, new CoinSpawnTable(8, 1, 1, 1, 1)),
-    HARD("Hard", 13, false, new CoinSpawnTable(8, 1, 1, 1, 1));
+    HARD("Hard", 13, false, new CoinSpawnTable(8, 0, 1, 1, 3));
 
     private final String label;
     private final double speed;

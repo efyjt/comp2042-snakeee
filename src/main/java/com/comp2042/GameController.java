@@ -4,6 +4,7 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -91,18 +92,19 @@ public class GameController {
             gameView.scoreLabel.setText("Score: " + game.getScorePoints());
         }
 
-        if (event.getCode().equals(KeyCode.PLUS)) {
-            gameView.scaleToFullscreen(true, stage, obstacle, snake, coin);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 50;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 50;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 35;");
-        }
+        if (event.getCode() == KeyCode.F11) {
+            boolean goFullscreen = !stage.isFullScreen();
 
-        if (event.getCode().equals(KeyCode.MINUS)) {
-            gameView.scaleToFullscreen(false, stage, obstacle, snake, coin);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 15;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 15;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 15;");
+            stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+            stage.setFullScreenExitHint("Press F11 to exit full screen");
+
+            gameView.scaleToFullscreen(goFullscreen, stage, obstacle, snake, coin);
+
+            String labelSize = goFullscreen ? "50" : "15";
+            String scoreSize = goFullscreen ? "35" : "15";
+            gameView.gameOverLabel.setStyle("-fx-font-size: " + labelSize + ";");
+            gameView.gameWonLabel.setStyle("-fx-font-size: " + labelSize + ";");
+            gameView.scoreLabel.setStyle("-fx-font-size: " + scoreSize + ";");
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {

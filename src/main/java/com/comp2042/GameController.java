@@ -32,6 +32,7 @@ public class GameController {
     public static KeyCode key = KeyCode.LEFT;
     public static KeyCode lastKey = KeyCode.LEFT;
     private boolean keyPressed = false;
+    private boolean paused = false;
 
     public GameController(Snake snake, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snake = snake;
@@ -91,15 +92,23 @@ public class GameController {
                 lastKey = key;
                 key = code;
                 keyPressed = true;
+                paused = false;
                 gameView.turnDir(snake);
                 animation.play();
             } else if (keyPressed && !running) {
                 animation.play();
+                paused = false;
             }
         }
 
         if (event.getCode().equals(KeyCode.P)) {
-            animation.stop();
+            if (animation.getStatus() == Animation.Status.RUNNING) {
+                animation.stop();
+                paused = true;
+            } else if (paused) {
+                animation.play();
+                paused = false;
+            }
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
@@ -160,6 +169,7 @@ public class GameController {
 
         key = KeyCode.LEFT;
         keyPressed = false;
+        paused = false;
         game.resetScore();
         obstacle.reset();
 

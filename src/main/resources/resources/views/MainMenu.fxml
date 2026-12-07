@@ -16,5 +16,8 @@
         <ToggleButton fx:id="normalButton" layoutY="175.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Normal" AnchorPane.leftAnchor="217.5" />
         <ToggleButton fx:id="hardButton" layoutY="175.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Hard" AnchorPane.leftAnchor="342.5" />
         <Button fx:id="btn_start" layoutY="240.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+        <Button layoutY="300.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#showControls" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Controls" AnchorPane.leftAnchor="92.5" />
+        <Button layoutY="300.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#showCoins" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Coins" AnchorPane.leftAnchor="217.5" />
+        <Button layoutY="300.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#showDifficulties" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Difficulty" AnchorPane.leftAnchor="342.5" />
     </children>
 </AnchorPane>

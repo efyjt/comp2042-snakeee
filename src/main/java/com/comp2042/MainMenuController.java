@@ -8,6 +8,8 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.scene.control.Alert;
+import javafx.scene.layout.Region;
 
 public class MainMenuController {
 
@@ -102,5 +104,42 @@ public class MainMenuController {
 
     public static int getGridHeight() {
         return Y_VALUE;
+    }
+    public void showControls() {
+        showInfo("Controls",
+                "Move: Arrow keys / WASD\n"
+                        + "Start: press a random movement key\n"
+                        + "Pause: P\n"
+                        + "Resume: P / random movement key\n"
+                        + "Restart: TAB\n"
+                        + "Full screen toggle: F11\n"
+                        + "Back to main menu: ESC");
+    }
+
+    public void showCoins() {
+        showInfo("Coins",
+                "Red coin: +5 points and the snake grows.\n"
+                        + "Gold coin: +15 points.\n"
+                        + "Rainbow coin: +5 points and speeds the snake up for the next 2 coins.\n"
+                        + "Blue coin: +5 points. For the next 2 coins the snake can wrap around the borders.\n"
+                        + "Silver coin: +5 points. Spawns obstacles for the next 2 coins, then they disappear.");
+    }
+
+    public void showDifficulties() {
+        showInfo("Difficulties",
+                "Speed goes up with the difficulty.\n\n"
+                        + "Easy: gold coins are more common. Silver coins don't appear.\n"
+                        + "Normal: all coins appear.\n"
+                        + "Hard: gold coins don't appear. Silver coins are more common.\n\n"
+                        + "To win, gain 398 points or fill up the entire grid with your snake.");
+    }
+
+    private void showInfo(String title, String text) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        alert.setContentText(text);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        alert.showAndWait();
     }
 }
